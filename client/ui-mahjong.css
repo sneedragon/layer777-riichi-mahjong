@@ -1,0 +1,2784 @@
+/* Stack Lounge & Standalone Riichi Mahjong window (.win.w2.mjwin) — Stage 2 Win + ui-tokens.css */
+/* Unified Z-Index: stays strictly at 20 resting / 24 .top matching ui-tokens.css */
+body .win.mjwin {
+  z-index: 20;
+}
+
+body .win.mjwin.top {
+  z-index: 24;
+}
+
+.win.mjwin {
+  width: min(1260px, calc(100vw - 24px));
+  max-width: calc(100vw - 16px);
+  max-height: min(860px, var(--room, calc(100dvh - 84px)));
+  padding: 6px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body.chat-side .win.mjwin:not(.moved) {
+  width: min(1160px, calc(100vw - var(--side, 360px) - 16px));
+  max-height: min(840px, var(--room, calc(100dvh - 84px)));
+}
+
+.win.mjwin.mj-playing:not(.folded) {
+  height: min(860px, var(--room, calc(100dvh - 84px)));
+}
+
+body.chat-side .win.mjwin.mj-playing:not(.moved, .folded) {
+  height: min(840px, var(--room, calc(100dvh - 84px)));
+}
+
+/* Keep non-play tabs (lobbies, leaderboard, tutorial, yaku) nicely bounded */
+.win.mjwin:not(.mj-playing) {
+  width: min(980px, calc(100vw - 24px));
+}
+
+body.chat-side .win.mjwin:not(.mj-playing, .moved) {
+  width: min(960px, calc(100vw - var(--side, 360px) - 16px));
+}
+
+.win.mjwin[hidden] {
+  display: none !important;
+}
+
+.win.mjwin > .mj-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.win.mjwin.mj-playing > .mj-body {
+  overflow: hidden;
+  gap: 0;
+  padding: 0;
+}
+
+.win.mjwin .mj-tile {
+  image-rendering: pixelated;
+  display: block;
+  flex: none;
+}
+
+.win.mjwin .mj-tile.mj-tile-hd {
+  image-rendering: auto;
+}
+
+/* Numbered Tile Face Wrapper & Blank-Corner Index Badges (zero ink collision!) */
+.win.mjwin .mj-tface {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+}
+
+.win.mjwin .mj-tface.called {
+  opacity: 0.42;
+}
+
+.win.mjwin .mj-tidx {
+  position: absolute;
+  top: 3.5%;
+  left: 4.5%;
+  min-width: 24%;
+  height: 22.5%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.win.mjwin .mj-tidx.suit-m { color: #b8182a; }
+.win.mjwin .mj-tidx.suit-p { color: #1644a8; }
+.win.mjwin .mj-tidx.suit-s { color: #0c6e3b; }
+.win.mjwin .mj-tidx.suit-w { color: #1a2030; }
+.win.mjwin .mj-tidx.suit-dw { color: #3d4f73; font-size: 0.78em; }
+.win.mjwin .mj-tidx.suit-dg { color: #0c6e3b; }
+.win.mjwin .mj-tidx.suit-dr { color: #b8182a; }
+
+.win.mjwin .mj-tidx.aka {
+  min-width: auto;
+  height: auto;
+  top: 4.5%;
+  left: 5%;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #c81e3a;
+  color: #ffffff;
+  font-size: 0.88em;
+  line-height: 1.15;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+/* Under 90 deg CCW rotation, upright top-left (x:0..34, y:0..34) sits at bottom-left! */
+.win.mjwin .mj-tface.sideways .mj-tidx {
+  top: auto;
+  bottom: 4.5%;
+  left: 3.5%;
+  min-width: 22%;
+  height: 29%;
+  font-size: 8px;
+}
+
+.win.mjwin .mj-tface.sideways .mj-tidx.aka {
+  top: auto;
+  bottom: 6%;
+  left: 4.5%;
+  min-width: auto;
+  height: auto;
+  padding: 1px 2px;
+}
+
+/* Persistent Mahjong Soul–Style Cut-In FX Layer (outside renderScope) */
+.win.mjwin .mj-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Top navigation / sub-toolbar (shown ONLY outside active play) */
+.win.mjwin .mj-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex: none;
+}
+
+.win.mjwin .mj-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.win.mjwin .mj-tab {
+  white-space: nowrap;
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--well-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.win.mjwin .mj-tab.on {
+  background: var(--acc, #23379a);
+  border-color: var(--acc, #23379a);
+  color: #ffffff;
+}
+
+.win.mjwin .mj-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Notice banner */
+.win.mjwin .mj-notice {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--hi, #eef1ff);
+  color: var(--text);
+}
+
+/* Learn / Refresher Lobby Callout */
+.win.mjwin .mj-learn-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #2b7a53;
+  background: linear-gradient(90deg, rgba(24, 92, 60, 0.14) 0%, rgba(35, 55, 154, 0.08) 100%);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+
+:where(html.dark) .win.mjwin .mj-learn-banner {
+  border-color: #3f9e6f;
+  background: linear-gradient(90deg, rgba(31, 112, 74, 0.32) 0%, rgba(45, 62, 138, 0.24) 100%);
+}
+
+.win.mjwin .mj-learn-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.win.mjwin .mj-learn-title {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.win.mjwin .mj-learn-sub {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* ============================================================================
+   Lobby & Leaderboard Views
+   ============================================================================ */
+.win.mjwin .mj-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.win.mjwin .mj-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--screen-bg);
+  box-sizing: border-box;
+}
+
+.win.mjwin .mj-card.active {
+  border-color: var(--acc, #23379a);
+}
+
+.win.mjwin .mj-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.win.mjwin .mj-card-title {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.win.mjwin .mj-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(35, 55, 154, 0.1);
+  color: var(--acc, #23379a);
+  white-space: nowrap;
+}
+
+:where(html.dark) .win.mjwin .mj-pill {
+  background: rgba(120, 145, 255, 0.2);
+  color: #c2ceff;
+}
+
+.win.mjwin .mj-pill.casual {
+  background: rgba(31, 112, 74, 0.14);
+  color: #1a6642;
+}
+
+:where(html.dark) .win.mjwin .mj-pill.casual {
+  background: rgba(67, 184, 117, 0.2);
+  color: #8cf0b8;
+}
+
+.win.mjwin .mj-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.win.mjwin .mj-seg {
+  display: inline-flex;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--well-bg);
+}
+
+.win.mjwin .mj-seg button {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.win.mjwin .mj-seg button.on {
+  background: var(--acc, #23379a);
+  color: #ffffff;
+}
+
+.win.mjwin .mj-seats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.win.mjwin .mj-seat-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--well-bg);
+  min-width: 0;
+}
+
+.win.mjwin .mj-seat-slot.mine {
+  border-color: var(--acc, #23379a);
+  background: var(--hi, #eef1ff);
+}
+
+:where(html.dark) .win.mjwin .mj-seat-slot.mine {
+  border-color: #7c92ff;
+  background: rgba(64, 84, 182, 0.25);
+}
+
+.win.mjwin .mj-seat-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.win.mjwin .mj-wind-tag {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  background: #241d3a;
+  color: #fbf8ee;
+  flex: none;
+}
+
+.win.mjwin .mj-wind-tag.east {
+  background: #b82e40;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-seat-who {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win.mjwin .mj-seat-elo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+  flex: none;
+}
+
+.win.mjwin .mj-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.win.mjwin .mj-card-foot > .mj-seat-elo {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.win.mjwin .mj-btn {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--well-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.win.mjwin .mj-btn.primary {
+  background: var(--acc, #23379a);
+  border-color: var(--acc, #23379a);
+  color: #ffffff;
+}
+
+.win.mjwin .mj-btn.jade {
+  background: #1d6f47;
+  border-color: #145234;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-btn.warn {
+  background: #b82e40;
+  border-color: #8c1e2d;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+/* Convenience Auto-Pass (No Call) & Auto-Win Toggle Pills */
+.win.mjwin .mj-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(14, 26, 21, 0.85);
+  color: #d6e2db;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+
+.win.mjwin .mj-toggle-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  flex: none;
+}
+
+.win.mjwin .mj-toggle-pill.on {
+  border-color: #ffd659;
+  background: rgba(45, 38, 16, 0.94);
+  color: #ffe899;
+}
+
+.win.mjwin .mj-toggle-pill.on::before {
+  background: #ffd659;
+  box-shadow: 0 0 5px #ffd659;
+}
+
+.win.mjwin .mj-toggle-pill.mj-win-pill.on {
+  border-color: #ff9aa6;
+  background: #9e2234;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-toggle-pill.mj-win-pill.on::before {
+  background: #ffd659;
+  box-shadow: 0 0 5px #ffd659;
+}
+
+/* Leaderboard Table */
+.win.mjwin .mj-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.win.mjwin .mj-table th,
+.win.mjwin .mj-table td {
+  padding: 5px 7px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.win.mjwin .mj-table th {
+  font-size: 11px;
+  color: var(--dim);
+  font-weight: 700;
+}
+
+.win.mjwin .mj-table td.num,
+.win.mjwin .mj-table th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.win.mjwin .mj-table tr.mine td {
+  background: var(--hi, #eef1ff);
+  font-weight: 700;
+}
+
+:where(html.dark) .win.mjwin .mj-table tr.mine td {
+  background: rgba(64, 84, 182, 0.24);
+}
+
+/* ============================================================================
+   Full-Stage Deep Velvet Emerald Felt 4-Seat Riichi Play Surface
+   ============================================================================ */
+.win.mjwin .mj-felt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 2.5px solid #4a2e1b;
+  background: radial-gradient(ellipse at 50% 42%, #196141 0%, #145236 52%, #0d3825 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 28px rgba(5, 22, 14, 0.58);
+  color: #f7f4e9;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+:where(html.dark) .win.mjwin .mj-felt {
+  border-color: #5c3a22;
+  background: radial-gradient(ellipse at 50% 42%, #16573a 0%, #124a31 55%, #0a2d1d 100%);
+}
+
+.win.mjwin.mj-playing .mj-felt {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 6px;
+  gap: 3px;
+}
+
+.win.mjwin .mj-felt.riichi-pulse {
+  animation: mjRiichiPulse 0.65s ease-in-out 2;
+}
+
+@keyframes mjRiichiPulse {
+  0%, 100% {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 28px rgba(5, 22, 14, 0.58);
+  }
+  50% {
+    box-shadow: inset 0 0 0 4px #ffd659, inset 0 0 42px rgba(255, 198, 54, 0.58);
+  }
+}
+
+/* ============================================================================
+   Slim Top Felt Bar (.mj-top-bar): Dora Corner + Across Plaque + Micro-Pills
+   ============================================================================ */
+.win.mjwin .mj-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  min-height: 48px;
+  z-index: 6;
+}
+
+/* Mahjong Soul Dora Corner Box */
+.win.mjwin .mj-dora-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1.5px solid #d4a640;
+  background: linear-gradient(180deg, rgba(18, 25, 24, 0.94) 0%, rgba(11, 18, 17, 0.96) 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 224, 128, 0.2);
+  flex: none;
+}
+
+.win.mjwin .mj-dora-corner-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-right: 2px;
+}
+
+.win.mjwin .mj-dora-corner-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffe07a;
+  writing-mode: horizontal-tb;
+}
+
+.win.mjwin .mj-dora-corner-arrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffd659;
+  line-height: 1;
+}
+
+.win.mjwin .mj-dora-tiles {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.win.mjwin .mj-dora-back-slot {
+  display: inline-flex;
+  flex: none;
+  opacity: 0.85;
+}
+
+/* 720p default Dora sizes: 28x38 indicator / 30x41 actual */
+.win.mjwin .mj-dora-corner .mj-dora-tiles .mj-tile {
+  width: 28px;
+  height: 38px;
+}
+
+.win.mjwin .mj-dora-corner .mj-dora-tiles.actual .mj-tile {
+  width: 30px;
+  height: 41px;
+}
+
+.win.mjwin .mj-dora-corner .mj-tidx {
+  font-size: 9px;
+}
+
+/* Micro navigation pills (Tables, Rules, Leave) */
+.win.mjwin .mj-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.win.mjwin .mj-micro-pill {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 26, 20, 0.84);
+  color: #e4f0ea;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 22px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.win.mjwin .mj-micro-pill:hover {
+  border-color: #ffd659;
+  color: #fff4c4;
+}
+
+.win.mjwin .mj-micro-pill.leave {
+  border-color: rgba(255, 130, 146, 0.48);
+  color: #ffd6dc;
+}
+
+.win.mjwin .mj-micro-pill.leave:hover {
+  background: #8f2234;
+  border-color: #ff9aa6;
+  color: #ffffff;
+}
+
+/* Spectate banner */
+.win.mjwin .mj-spec-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(18, 22, 36, 0.78);
+  border: 1px solid rgba(255, 220, 128, 0.35);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  flex: none;
+}
+
+/* ============================================================================
+   Spatial 5-Column Mahjong-Soul Table Grid (Desktop 1280x720 default)
+   - Top/Bottom rivers: 9x2 @ 26x36px (fits sideways Riichi cleanly in 272px!)
+   - Left/Right rivers: 6x3 @ 26x36px (fits sideways Riichi cleanly in 182px!)
+   ============================================================================ */
+.win.mjwin .mj-table-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(102px, 1fr) auto auto auto minmax(102px, 1fr);
+  grid-template-areas:
+    "sleft  rleft   rtop     rright  sright"
+    "sleft  rleft   compass  rright  sright"
+    "sleft  rleft   rbot     rright  sright";
+  align-items: center;
+  align-content: center;
+  gap: 4px 4px;
+}
+
+.win.mjwin .mj-area-across {
+  flex: 1 1 auto;
+  max-width: 440px;
+  min-width: 0;
+  overflow: visible;
+}
+
+.win.mjwin .mj-area-sleft {
+  grid-area: sleft;
+  align-self: center;
+}
+
+.win.mjwin .mj-area-sright {
+  grid-area: sright;
+  align-self: center;
+}
+
+.win.mjwin .mj-area-rleft {
+  grid-area: rleft;
+  justify-self: end;
+}
+
+.win.mjwin .mj-area-rtop {
+  grid-area: rtop;
+  justify-self: center;
+}
+
+.win.mjwin .mj-area-compass {
+  grid-area: compass;
+  justify-self: center;
+}
+
+.win.mjwin .mj-area-rbot {
+  grid-area: rbot;
+  justify-self: center;
+}
+
+.win.mjwin .mj-area-rright {
+  grid-area: rright;
+  justify-self: start;
+}
+
+/* Opponent Seat Plaques (clean spacing + active spotlight + floating action badge) */
+.win.mjwin .mj-seat-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 6px;
+  min-height: 54px;
+  border-radius: 7px;
+  background: rgba(9, 28, 19, 0.82);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  min-width: 0;
+  box-sizing: border-box;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.win.mjwin .mj-area-across {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 4px 9px;
+  gap: 8px;
+}
+
+.win.mjwin .mj-seat-bar.turn {
+  border-color: #ffd659;
+  background: rgba(24, 62, 42, 0.94);
+  animation: mjTurnGlow 1.15s ease-in-out infinite;
+}
+
+@keyframes mjTurnGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(255, 214, 89, 0.45), 0 0 8px rgba(255, 214, 89, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(255, 214, 89, 0.9), 0 0 16px rgba(255, 214, 89, 0.65);
+  }
+}
+
+.win.mjwin .mj-turn-pill {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #ffd659;
+  color: #241d3a;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex: none;
+  animation: mjTurnPulse 1s ease-in-out infinite;
+}
+
+@keyframes mjTurnPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.58; }
+}
+
+/* Lingering 2.4s Opponent Action Badge (unclipped beside Across / above Side plaques) */
+.win.mjwin .mj-seat-badge {
+  position: absolute;
+  top: -22px;
+  right: 2px;
+  max-width: calc(100% - 2px);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(20, 18, 34, 0.96);
+  border: 1.5px solid #ffd659;
+  color: #fff5d0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: mjBadgePop 180ms cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+.win.mjwin .mj-area-sleft .mj-seat-badge {
+  left: 2px;
+  right: auto;
+}
+
+.win.mjwin .mj-area-across .mj-seat-badge {
+  top: calc(100% + 4px);
+  left: 50%;
+  right: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  animation: mjBadgePopCenter 180ms cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+@keyframes mjBadgePopCenter {
+  from { transform: translateX(-50%) scale(0.78); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+.win.mjwin .mj-seat-badge.tone-discard { border-color: #82d9ff; color: #e6f8ff; }
+.win.mjwin .mj-seat-badge.tone-chi { border-color: #5ee69c; color: #e2ffef; }
+.win.mjwin .mj-seat-badge.tone-pon { border-color: #4cc9ff; color: #e0f5ff; }
+.win.mjwin .mj-seat-badge.tone-kan { border-color: #c88cff; color: #f3e6ff; }
+.win.mjwin .mj-seat-badge.tone-riichi,
+.win.mjwin .mj-seat-badge.tone-win {
+  border-color: #ffd659;
+  background: #9e1c30;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-seat-badge-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.win.mjwin .mj-seat-badge .mj-tile {
+  width: 15px;
+  height: 21px;
+}
+
+.win.mjwin .mj-seat-badge .mj-tidx {
+  font-size: 6.5px;
+}
+
+@keyframes mjBadgePop {
+  from { transform: scale(0.75) translateY(4px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.win.mjwin .mj-seat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.win.mjwin .mj-seat-tiles-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.win.mjwin .mj-seat-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.win.mjwin .mj-pos-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cfe8dc;
+  flex: none;
+}
+
+.win.mjwin .mj-area-sleft .mj-pos-tag,
+.win.mjwin .mj-area-sright .mj-pos-tag {
+  display: none;
+}
+
+.win.mjwin .mj-seat-name {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbf8ee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 112px;
+}
+
+.win.mjwin .mj-area-sleft .mj-seat-name,
+.win.mjwin .mj-area-sright .mj-seat-name {
+  max-width: 78px;
+  font-size: 11.5px;
+}
+
+.win.mjwin .mj-seat-score {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe38a;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.win.mjwin .mj-riichi-pip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #fbf8ee;
+  color: #b82e40;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  flex: none;
+}
+
+.win.mjwin .mj-riichi-pip::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d12e42;
+}
+
+.win.mjwin .mj-backs-strip {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-wrap: wrap;
+}
+
+.win.mjwin .mj-backs-strip .mj-tile {
+  width: 8px;
+  height: 11px;
+}
+
+.win.mjwin .mj-area-across .mj-backs-strip .mj-tile {
+  width: 10px;
+  height: 14px;
+}
+
+.win.mjwin .mj-backs-strip .mj-tile.draw-gap {
+  margin-left: 3px;
+}
+
+/* ============================================================================
+   Sleek Compact Center Compass (NO Dora inside!)
+   ============================================================================ */
+.win.mjwin .mj-compass {
+  width: 272px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 2px solid #c99b42;
+  background: linear-gradient(180deg, #1d1a2b 0%, #141220 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 224, 128, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+}
+
+.win.mjwin .mj-compass-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.win.mjwin .mj-round-badge {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffd966;
+  letter-spacing: 0.02em;
+}
+
+.win.mjwin .mj-wall-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #d6d0e8;
+}
+
+.win.mjwin .mj-sticks-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.win.mjwin .mj-stick-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ddd7ee;
+}
+
+.win.mjwin .mj-compass-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.win.mjwin .mj-cscore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+  color: #ded8ee;
+}
+
+.win.mjwin .mj-cscore.on {
+  background: rgba(255, 214, 89, 0.22);
+  border-color: rgba(255, 214, 89, 0.72);
+  color: #ffe382;
+  font-weight: 800;
+  box-shadow: 0 0 8px rgba(255, 214, 89, 0.24);
+}
+
+/* Live Ticking Timer Bar */
+.win.mjwin .mj-timer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win.mjwin .mj-timer-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.win.mjwin .mj-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #3ac77e 0%, #70f0aa 100%);
+  transition: width 120ms linear;
+}
+
+.win.mjwin .mj-timer-fill.low {
+  background: #f05a6e;
+}
+
+.win.mjwin .mj-timer-sec {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #f5eedc;
+  min-width: 24px;
+  text-align: right;
+}
+
+/* ============================================================================
+   Discard Rivers (720p: 26x36px, 9x2 top/bot & 6x3 sides; zero clipping!)
+   ============================================================================ */
+.win.mjwin .mj-river-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 2px;
+  border-radius: 6px;
+  background: rgba(7, 26, 17, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.win.mjwin .mj-area-rtop,
+.win.mjwin .mj-area-rbot {
+  width: 272px;
+  height: 100px;
+}
+
+.win.mjwin .mj-area-rleft,
+.win.mjwin .mj-area-rright {
+  width: 186px;
+  height: 136px;
+}
+
+.win.mjwin .mj-river-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 12px;
+  color: rgba(242, 240, 228, 0.84);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex: none;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win.mjwin .mj-river-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 2px 2px;
+  padding-top: 1px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.win.mjwin .mj-river-slot,
+.win.mjwin .mj-meld-slot {
+  position: relative;
+  display: inline-flex;
+  border-radius: 3px;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.win.mjwin .mj-river-grid .mj-tile {
+  width: 26px;
+  height: 36px;
+}
+
+.win.mjwin .mj-river-grid .mj-tile.sideways {
+  width: 36px;
+  height: 26px;
+}
+
+.win.mjwin .mj-river-grid .mj-tidx {
+  font-size: 8.5px;
+}
+
+.win.mjwin .mj-river-grid .mj-tface.sideways .mj-tidx {
+  font-size: 7.5px;
+}
+
+.win.mjwin .mj-river-grid .mj-tile.called {
+  opacity: 0.42;
+}
+
+/* Fresh Discard Slam + Expanding Gold Ripple Ring */
+.win.mjwin .mj-river-slot.just-discarded {
+  animation: mjDiscardSlam 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.win.mjwin .mj-river-slot.just-discarded::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 4px;
+  border: 2px solid #ffd95a;
+  pointer-events: none;
+  animation: mjDiscardRipple 620ms ease-out forwards;
+}
+
+@keyframes mjDiscardSlam {
+  0% { transform: scale(1.38) translateY(-5px); filter: brightness(1.26); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
+
+@keyframes mjDiscardRipple {
+  0% { opacity: 0.95; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+
+/* Crisp Gold Pointer Arrow + Glow on Last Discard */
+.win.mjwin .mj-river-slot.last-discard {
+  z-index: 2;
+  box-shadow: 0 0 0 2px #ffd95a, 0 0 10px rgba(255, 217, 90, 0.85);
+}
+
+.win.mjwin .mj-river-slot.last-discard::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #ffd95a;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+}
+
+/* Same-Tile Table Highlight across Rivers & Open Melds */
+.win.mjwin .mj-river-slot.mj-match-hl,
+.win.mjwin .mj-meld-slot.mj-match-hl {
+  z-index: 3;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px #58e6ff, 0 0 9px rgba(88, 230, 255, 0.85);
+}
+
+/* Melds Strip */
+.win.mjwin .mj-melds {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.win.mjwin .mj-meld {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: rgba(8, 24, 17, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.win.mjwin .mj-meld .mj-tile {
+  width: 26px;
+  height: 36px;
+}
+
+.win.mjwin .mj-meld .mj-tile.sideways {
+  width: 36px;
+  height: 26px;
+}
+
+.win.mjwin .mj-meld .mj-tidx {
+  font-size: 8.5px;
+}
+
+/* Opponent seat melds slightly tighter on 720p so they fit comfortably in 106px columns */
+.win.mjwin .mj-area-sleft .mj-meld .mj-tile,
+.win.mjwin .mj-area-sright .mj-meld .mj-tile {
+  width: 22px;
+  height: 30px;
+}
+
+.win.mjwin .mj-area-sleft .mj-meld .mj-tile.sideways,
+.win.mjwin .mj-area-sright .mj-meld .mj-tile.sideways {
+  width: 30px;
+  height: 22px;
+}
+
+.win.mjwin .mj-area-sleft .mj-meld .mj-tidx,
+.win.mjwin .mj-area-sright .mj-meld .mj-tidx {
+  font-size: 7.5px;
+}
+
+/* ============================================================================
+   2-Row Bottom Dock (.mj-my-bar + .mj-hand-row) + Floating .mj-call-dock
+   ============================================================================ */
+.win.mjwin .mj-my-zone {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 8px 5px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(10, 28, 19, 0.88) 0%, rgba(8, 22, 15, 0.94) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  z-index: 8;
+}
+
+.win.mjwin .mj-my-zone.turn {
+  border-color: #ffd659;
+  box-shadow: 0 0 12px rgba(255, 214, 89, 0.2);
+}
+
+.win.mjwin .mj-my-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-height: 28px;
+}
+
+.win.mjwin .mj-my-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.win.mjwin .mj-my-bar-left > .mj-seat-name {
+  flex: none;
+  max-width: none;
+}
+
+.win.mjwin .mj-my-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.win.mjwin .mj-waits-host {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.win.mjwin .mj-furiten-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #c92a3e;
+  border: 1px solid #ff9aa6;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex: none;
+}
+
+.win.mjwin .mj-waits-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(12, 28, 20, 0.88);
+  border: 1px solid rgba(114, 232, 165, 0.48);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: #dffae9;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.win.mjwin .mj-wait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px 1px 2px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(114, 232, 165, 0.26);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.win.mjwin .mj-wait-chip.no-yaku {
+  background: rgba(184, 46, 64, 0.24);
+  border-color: rgba(255, 148, 130, 0.65);
+}
+
+.win.mjwin .mj-wait-chip .mj-tile {
+  width: 19px;
+  height: 26px;
+}
+
+.win.mjwin .mj-wait-chip .mj-tidx {
+  font-size: 7px;
+}
+
+.win.mjwin .mj-wait-cnt { color: #d6efe0; }
+.win.mjwin .mj-wait-yaku { font-weight: 700; padding-left: 1px; }
+.win.mjwin .mj-wait-yaku.ok { color: #7ef2ad; }
+.win.mjwin .mj-wait-yaku.warn { color: #ffb199; }
+
+/* Concise Turn Prompt Pill + Tile Readout Chip */
+.win.mjwin .mj-prompt-banner {
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(16, 28, 24, 0.86);
+  color: #f3f0e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 192px;
+}
+
+.win.mjwin .mj-prompt-banner.turn {
+  border-color: #ffd659;
+  background: rgba(38, 60, 28, 0.94);
+  color: #fff2bf;
+}
+
+.win.mjwin .mj-prompt-banner.riichi {
+  border-color: #ffd659;
+  background: rgba(88, 34, 42, 0.94);
+  color: #ffe899;
+}
+
+.win.mjwin .mj-prompt-banner.claim {
+  border-color: #ff9aa6;
+  background: rgba(124, 24, 40, 0.94);
+  color: #ffffff;
+}
+
+.win.mjwin .mj-prompt-banner.hint {
+  border-color: #f0b24a;
+  background: rgba(74, 46, 14, 0.94);
+  color: #ffe7bd;
+}
+
+.win.mjwin .mj-prompt-banner.ok {
+  border-color: #68e89c;
+  background: rgba(19, 74, 46, 0.96);
+  color: #e6fff0;
+}
+
+.win.mjwin .mj-tile-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 20, 32, 0.86);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: #cfcbe0;
+  white-space: nowrap;
+  flex: none;
+}
+
+.win.mjwin .mj-tile-readout.active {
+  border-color: #58e6ff;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-readout-name { font-weight: 700; }
+.win.mjwin .mj-readout-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #8eeeff;
+}
+
+/* Floating Call Dock (ZERO layout jump when calls / subpicker appear!) */
+.win.mjwin .mj-call-dock {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 8px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 2px solid #ffd659;
+  background: rgba(14, 18, 28, 0.96);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), 0 0 18px rgba(255, 214, 89, 0.24);
+  flex-wrap: nowrap;
+}
+
+.win.mjwin .mj-dock-claim {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.win.mjwin .mj-dock-claim-lbl {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe38a;
+  white-space: nowrap;
+}
+
+.win.mjwin .mj-dock-claim .mj-tile {
+  width: 32px;
+  height: 44px;
+}
+
+.win.mjwin .mj-dock-claim .mj-tidx {
+  font-size: 10px;
+}
+
+/* Legal Action Bar & Big Legible 16px Call Buttons */
+.win.mjwin .mj-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex: none;
+}
+
+.win.mjwin .mj-act-btn {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 2px solid #e6c15c;
+  background: #251e38;
+  color: #ffe596;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.win.mjwin .mj-act-btn:hover {
+  filter: brightness(1.12);
+}
+
+.win.mjwin .mj-act-btn.mj-subpick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Floating Call Sub-Picker directly above .mj-call-dock */
+.win.mjwin .mj-subpicker {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 17;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(14, 17, 28, 0.98);
+  border: 2px solid #ffd659;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+
+.win.mjwin .mj-subpick-btn .mj-tile {
+  width: 30px;
+  height: 41px;
+}
+
+.win.mjwin .mj-subpick-btn .mj-tile.sideways {
+  width: 41px;
+  height: 30px;
+}
+
+.win.mjwin .mj-subpick-btn .mj-tidx {
+  font-size: 9.5px;
+}
+
+.win.mjwin .mj-subpick-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  margin-right: 2px;
+}
+
+.win.mjwin .mj-act-btn.mj-win-act {
+  background: #c92a3e;
+  border-color: #ffd659;
+  color: #ffffff;
+}
+
+.win.mjwin .mj-act-btn.riichi {
+  background: #8f2436;
+  border-color: #ffd659;
+  color: #fff2c2;
+}
+
+.win.mjwin .mj-act-btn.riichi.on {
+  background: #ffd659;
+  border-color: #ffffff;
+  color: #241d3a;
+}
+
+.win.mjwin .mj-act-btn.pass {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(24, 28, 44, 0.9);
+  color: #dedae8;
+}
+
+/* Interactive Hand Row (720p target: 50x68px!) */
+.win.mjwin .mj-hand-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow: visible;
+}
+
+.win.mjwin .mj-hand-tiles {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  padding-top: 4px;
+}
+
+.win.mjwin .mj-tile-btn {
+  position: relative;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 90ms ease, border-color 90ms ease;
+  flex: 0 1 auto;
+}
+
+.win.mjwin .mj-tile-btn.drawn {
+  margin-left: 12px;
+}
+
+.win.mjwin .mj-tile-btn:hover:not(:disabled),
+.win.mjwin .mj-tile-btn.sel {
+  transform: translateY(-5px);
+  border-color: #58e6ff;
+}
+
+.win.mjwin .mj-tile-btn:not(.inactive):hover,
+.win.mjwin .mj-tile-btn:not(.inactive).sel {
+  border-color: #ffd659;
+}
+
+.win.mjwin .mj-tile-btn.riichi-ok {
+  border-color: #ffd659;
+  box-shadow: 0 0 8px rgba(255, 214, 89, 0.62);
+}
+
+.win.mjwin .mj-tile-btn:disabled { cursor: default; }
+.win.mjwin .mj-tile-btn.locked { opacity: 0.42; }
+
+.win.mjwin .mj-tile-btn .mj-tile {
+  width: 50px;
+  height: 68px;
+}
+
+.win.mjwin .mj-tile-btn .mj-tidx {
+  font-size: 13px;
+}
+
+.win.mjwin .mj-tile-btn .mj-tidx.aka {
+  font-size: 12px;
+  padding: 1px 4px;
+}
+
+/* Subtle Gold Dora / Red-5 Corner Glint Pip (top-right, clear of corner badge) */
+.win.mjwin .mj-dora-pip {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffdf0 0%, #ffd659 55%, #d68b12 100%);
+  box-shadow: 0 0 0 1px #422b05, 0 0 5px rgba(255, 214, 89, 0.9);
+  pointer-events: none;
+}
+
+/* ============================================================================
+   1920x1080 Large Stage Breakpoint:
+   - Hand: 62x85px
+   - ALL 4 Rivers (6x3!): 34x46px
+   - Dora Corner Box: 36x49px / 38x52px
+   ============================================================================ */
+@media (min-width: 1460px) and (min-height: 860px) {
+  .win.mjwin .mj-top-bar {
+    min-height: 64px;
+    gap: 10px;
+  }
+
+  .win.mjwin .mj-dora-corner {
+    padding: 4px 10px;
+    gap: 7px;
+  }
+
+  .win.mjwin .mj-dora-corner-lbl {
+    font-size: 10.5px;
+  }
+
+  .win.mjwin .mj-dora-corner .mj-dora-tiles .mj-tile {
+    width: 36px;
+    height: 49px;
+  }
+
+  .win.mjwin .mj-dora-corner .mj-dora-tiles.actual .mj-tile {
+    width: 38px;
+    height: 52px;
+  }
+
+  .win.mjwin .mj-dora-corner .mj-tidx {
+    font-size: 11px;
+  }
+
+  .win.mjwin .mj-table-grid {
+    grid-template-columns: minmax(156px, 1fr) auto auto auto minmax(156px, 1fr);
+    gap: 6px 10px;
+  }
+
+  .win.mjwin .mj-area-rtop,
+  .win.mjwin .mj-area-rbot {
+    width: 244px;
+    height: 172px;
+    padding: 4px 4px;
+  }
+
+  .win.mjwin .mj-area-rleft,
+  .win.mjwin .mj-area-rright {
+    width: 244px;
+    height: 172px;
+    padding: 4px 4px;
+  }
+
+  .win.mjwin .mj-river-tag {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tile {
+    width: 34px;
+    height: 46px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tile.sideways {
+    width: 46px;
+    height: 34px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tidx {
+    font-size: 10.5px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tface.sideways .mj-tidx {
+    font-size: 9px;
+  }
+
+  .win.mjwin .mj-compass {
+    width: 242px;
+    padding: 9px 12px;
+    gap: 6px;
+  }
+
+  .win.mjwin .mj-round-badge {
+    font-size: 16px;
+  }
+
+  .win.mjwin .mj-cscore {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .win.mjwin .mj-area-sleft .mj-seat-name,
+  .win.mjwin .mj-area-sright .mj-seat-name {
+    max-width: 118px;
+    font-size: 13px;
+  }
+
+  .win.mjwin .mj-meld .mj-tile,
+  .win.mjwin .mj-area-sleft .mj-meld .mj-tile,
+  .win.mjwin .mj-area-sright .mj-meld .mj-tile {
+    width: 34px;
+    height: 46px;
+  }
+
+  .win.mjwin .mj-meld .mj-tile.sideways,
+  .win.mjwin .mj-area-sleft .mj-meld .mj-tile.sideways,
+  .win.mjwin .mj-area-sright .mj-meld .mj-tile.sideways {
+    width: 46px;
+    height: 34px;
+  }
+
+  .win.mjwin .mj-meld .mj-tidx,
+  .win.mjwin .mj-area-sleft .mj-meld .mj-tidx,
+  .win.mjwin .mj-area-sright .mj-meld .mj-tidx {
+    font-size: 10.5px;
+  }
+
+  .win.mjwin .mj-backs-strip .mj-tile {
+    width: 10px;
+    height: 14px;
+  }
+
+  .win.mjwin .mj-hand-tiles {
+    gap: 4px;
+  }
+
+  .win.mjwin .mj-tile-btn .mj-tile {
+    width: 62px;
+    height: 85px;
+  }
+
+  .win.mjwin .mj-tile-btn .mj-tidx {
+    font-size: 16px;
+  }
+
+  .win.mjwin .mj-tile-btn .mj-tidx.aka {
+    font-size: 14px;
+  }
+
+  .win.mjwin .mj-prompt-banner {
+    max-width: 310px;
+    font-size: 12px;
+  }
+}
+
+/* Round Result & Match End Overlay Modal (never changes window height!) */
+.win.mjwin .mj-result-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(8, 16, 12, 0.74);
+  backdrop-filter: blur(2px);
+  box-sizing: border-box;
+}
+
+.win.mjwin .mj-result-box {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 2px solid #ffd659;
+  background: rgba(20, 17, 34, 0.96);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.62);
+  color: #fbf8ee;
+  box-sizing: border-box;
+}
+
+/* ============================================================================
+   Mahjong Soul–Style Big Kinetic Cut-In Ribbons (PON / CHII / KAN / RIICHI / RON / TSUMO)
+   ============================================================================ */
+.win.mjwin .mj-cutin {
+  position: relative;
+  width: 112%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: mjCutinFlash 1.05s cubic-bezier(0.18, 0.9, 0.25, 1) forwards;
+}
+
+.win.mjwin .mj-cutin.tone-riichi { animation-duration: 1.25s; }
+.win.mjwin .mj-cutin.tone-win { animation-duration: 1.3s; }
+
+.win.mjwin .mj-cutin-ribbon {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 24px;
+  transform: rotate(-3deg);
+  border-top: 3px solid #ffd659;
+  border-bottom: 3px solid #ffd659;
+  background: linear-gradient(90deg, rgba(16, 20, 34, 0.15) 0%, rgba(16, 20, 34, 0.96) 20%, rgba(28, 32, 54, 0.98) 50%, rgba(16, 20, 34, 0.96) 80%, rgba(16, 20, 34, 0.15) 100%);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.68), 0 0 28px rgba(255, 214, 89, 0.35);
+}
+
+.win.mjwin .mj-cutin.tone-chi .mj-cutin-ribbon {
+  border-color: #5ee69c;
+  background: linear-gradient(90deg, rgba(8, 36, 24, 0.12) 0%, rgba(11, 66, 42, 0.96) 22%, rgba(18, 98, 62, 0.98) 50%, rgba(11, 66, 42, 0.96) 78%, rgba(8, 36, 24, 0.12) 100%);
+}
+
+.win.mjwin .mj-cutin.tone-pon .mj-cutin-ribbon {
+  border-color: #58d5ff;
+  background: linear-gradient(90deg, rgba(10, 26, 48, 0.12) 0%, rgba(15, 52, 98, 0.96) 22%, rgba(22, 74, 138, 0.98) 50%, rgba(15, 52, 98, 0.96) 78%, rgba(10, 26, 48, 0.12) 100%);
+}
+
+.win.mjwin .mj-cutin.tone-kan .mj-cutin-ribbon {
+  border-color: #d69eff;
+  background: linear-gradient(90deg, rgba(30, 12, 48, 0.12) 0%, rgba(62, 22, 98, 0.96) 22%, rgba(88, 30, 136, 0.98) 50%, rgba(62, 22, 98, 0.96) 78%, rgba(30, 12, 48, 0.12) 100%);
+}
+
+.win.mjwin .mj-cutin.tone-riichi .mj-cutin-ribbon {
+  border-color: #ffd659;
+  background: linear-gradient(90deg, rgba(64, 10, 20, 0.14) 0%, rgba(138, 22, 38, 0.97) 20%, rgba(182, 32, 48, 0.99) 50%, rgba(138, 22, 38, 0.97) 80%, rgba(64, 10, 20, 0.14) 100%);
+  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.72), 0 0 38px rgba(255, 198, 54, 0.65);
+}
+
+.win.mjwin .mj-cutin.tone-win .mj-cutin-ribbon {
+  border-color: #ffe382;
+  border-width: 4px;
+  padding: 16px 28px;
+  background: linear-gradient(90deg, rgba(64, 12, 18, 0.15) 0%, rgba(146, 18, 36, 0.98) 18%, rgba(196, 36, 48, 1) 50%, rgba(146, 18, 36, 0.98) 82%, rgba(64, 12, 18, 0.15) 100%);
+  box-shadow: 0 14px 48px rgba(0, 0, 0, 0.78), 0 0 48px rgba(255, 214, 89, 0.78);
+}
+
+.win.mjwin .mj-cutin.tone-round .mj-cutin-ribbon {
+  transform: rotate(0deg);
+  border-color: #e6c15c;
+  border-width: 2px;
+  padding: 10px 24px;
+}
+
+.win.mjwin .mj-cutin.tone-draw .mj-cutin-ribbon {
+  transform: rotate(0deg);
+  border-color: #b4b8c8;
+  background: linear-gradient(90deg, rgba(16, 18, 28, 0.14) 0%, rgba(30, 34, 52, 0.95) 22%, rgba(44, 48, 72, 0.97) 50%, rgba(30, 34, 52, 0.95) 78%, rgba(16, 18, 28, 0.14) 100%);
+}
+
+.win.mjwin .mj-cutin-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.win.mjwin .mj-cutin-label {
+  font-family: var(--font-ui);
+  font-size: clamp(28px, 4.4vw, 48px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #fff8df;
+  text-shadow: 0 3px 0 #1f1218, 0 0 22px rgba(255, 214, 89, 0.85);
+}
+
+.win.mjwin .mj-cutin.tone-win .mj-cutin-label {
+  font-size: clamp(34px, 5.2vw, 56px);
+  color: #ffe899;
+}
+
+.win.mjwin .mj-cutin-sub {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4efd8;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.win.mjwin .mj-cutin-stick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fbf8ee;
+  border: 2px solid #241d3a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.win.mjwin .mj-cutin-stick-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d12e42;
+}
+
+.win.mjwin .mj-cutin-stick-txt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: #241d3a;
+}
+
+.win.mjwin .mj-cutin-tile {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.win.mjwin .mj-cutin-tile .mj-tile {
+  width: 48px;
+  height: 66px;
+}
+
+.win.mjwin .mj-cutin-tile .mj-tidx {
+  font-size: 13px;
+}
+
+@keyframes mjCutinFlash {
+  0% { opacity: 0; transform: translateX(-28%) scale(0.92); }
+  16% { opacity: 1; transform: translateX(0) scale(1.02); }
+  26% { opacity: 1; transform: translateX(0) scale(1); }
+  80% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(22%) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win.mjwin .mj-cutin,
+  .win.mjwin .mj-felt.riichi-pulse,
+  .win.mjwin .mj-seat-bar.turn,
+  .win.mjwin .mj-turn-pill,
+  .win.mjwin .mj-river-slot.just-discarded,
+  .win.mjwin .mj-river-slot.just-discarded::after,
+  .win.mjwin .mj-seat-badge {
+    animation: none !important;
+  }
+}
+
+.win.mjwin .mj-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.win.mjwin .mj-result-title {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd966;
+}
+
+.win.mjwin .mj-result-scoreline {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe8a3;
+  line-height: 1.3;
+}
+
+.win.mjwin .mj-yaku-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.win.mjwin .mj-yaku-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 214, 89, 0.16);
+  border: 1px solid rgba(255, 214, 89, 0.4);
+  color: #ffe89e;
+}
+
+.win.mjwin .mj-deltas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.win.mjwin .mj-delta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.win.mjwin .mj-delta-pos { color: #68e89c; }
+.win.mjwin .mj-delta-neg { color: #ff7a8a; }
+
+/* ============================================================================
+   Visual Yaku Cheat Sheet (HD Tile Hands)
+   ============================================================================ */
+.win.mjwin .mj-yaku-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.win.mjwin .mj-yaku-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--screen-bg);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.win.mjwin .mj-yaku-group.essential {
+  border-color: #2b7a53;
+  background: linear-gradient(180deg, rgba(29, 111, 71, 0.08) 0%, var(--screen-bg) 42%);
+}
+
+:where(html.dark) .win.mjwin .mj-yaku-group.essential {
+  border-color: #43b875;
+  background: linear-gradient(180deg, rgba(35, 130, 77, 0.2) 0%, var(--screen-bg) 46%);
+}
+
+.win.mjwin .mj-yaku-ghead { display: flex; flex-direction: column; gap: 2px; }
+.win.mjwin .mj-yaku-gtitle {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--acc, #23379a);
+}
+
+:where(html.dark) .win.mjwin .mj-yaku-gtitle { color: #9cb0ff; }
+.win.mjwin .mj-yaku-gsub { font-family: var(--font-ui); font-size: 12px; color: var(--dim); }
+
+.win.mjwin .mj-yaku-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 0 6px;
+  border-bottom: 1px dashed rgba(120, 120, 150, 0.24);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.win.mjwin .mj-yaku-card:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+.win.mjwin .mj-yaku-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.win.mjwin .mj-yaku-name { font-weight: 700; color: var(--text); }
+.win.mjwin .mj-yaku-desc { color: var(--dim); flex: 1 1 160px; min-width: 0; }
+.win.mjwin .mj-yaku-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--well-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.win.mjwin .mj-yaku-hand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #145236;
+  border: 1px solid #3c2718;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.win.mjwin .mj-yaku-closed {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.win.mjwin .mj-yaku-closed .mj-tile,
+.win.mjwin .mj-yaku-win .mj-tile {
+  width: 28px;
+  height: 38px;
+}
+
+.win.mjwin .mj-yaku-closed .mj-tidx,
+.win.mjwin .mj-yaku-win .mj-tidx {
+  font-size: 8.5px;
+}
+
+.win.mjwin .mj-yaku-win {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.win.mjwin .mj-yaku-plus {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffe382;
+}
+
+/* ============================================================================
+   5-Lesson Interactive Mahjong Tutorial
+   ============================================================================ */
+.win.mjwin .mj-tut { display: flex; flex-direction: column; gap: 6px; }
+.win.mjwin .mj-tut-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-progress { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-step-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--acc, #23379a);
+  color: #ffffff;
+}
+.win.mjwin .mj-tut-title { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--text); }
+.win.mjwin .mj-tut-ctrls { display: flex; align-items: center; gap: 4px; }
+.win.mjwin .mj-tut-stepper { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-pill {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--well-bg);
+  color: var(--dim);
+  cursor: pointer;
+}
+.win.mjwin .mj-tut-pill.on { border-color: #1d6f47; background: #1d6f47; color: #ffffff; }
+.win.mjwin .mj-tut-felt { gap: 7px; padding: 8px 9px; }
+.win.mjwin .mj-tut-lead { margin: 0; font-family: var(--font-ui); font-size: 13px; line-height: 1.38; color: #fbf8ee; }
+.win.mjwin .mj-tut-body-text { margin: 0; font-family: var(--font-ui); font-size: 12px; line-height: 1.4; color: #e9e4d5; }
+.win.mjwin .mj-tut-suits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.win.mjwin .mj-tut-honors-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6px; }
+.win.mjwin .mj-tut-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(9, 28, 19, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  min-width: 0;
+  box-sizing: border-box;
+}
+.win.mjwin .mj-tut-box-head { display: flex; flex-direction: column; gap: 1px; }
+.win.mjwin .mj-tut-box-title { font-family: var(--font-ui); font-size: 12px; font-weight: 700; color: #ffe38a; }
+.win.mjwin .mj-tut-box-sub { font-family: var(--font-ui); font-size: 11px; color: rgba(247, 244, 233, 0.76); }
+.win.mjwin .mj-tut-strip { display: flex; align-items: flex-end; gap: 3px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-tile-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #dcd6c8;
+}
+.win.mjwin .mj-tut-tile-cell .mj-tile { width: 28px; height: 38px; }
+.win.mjwin .mj-tut-dora-demo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-dora-picks { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-pick { padding: 3px; border-radius: 5px; border: 1.5px solid rgba(255, 255, 255, 0.2); background: rgba(20, 44, 31, 0.8); cursor: pointer; }
+.win.mjwin .mj-tut-pick.on { border-color: #ffd659; background: rgba(255, 214, 89, 0.22); }
+.win.mjwin .mj-tut-pick .mj-tile { width: 28px; height: 38px; }
+.win.mjwin .mj-tut-dora-stage { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-dora-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(22, 18, 36, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.win.mjwin .mj-tut-dora-card.actual { border-color: #ffd659; box-shadow: 0 0 8px rgba(255, 214, 89, 0.25); }
+.win.mjwin .mj-tut-dora-card .mj-tile { width: 34px; height: 46px; }
+.win.mjwin .mj-tut-dora-kicker { font-family: var(--font-mono); font-size: 10px; color: #bfb8d6; }
+.win.mjwin .mj-tut-dora-name { font-family: var(--font-ui); font-size: 12px; font-weight: 700; color: #ffe89e; }
+.win.mjwin .mj-tut-arrow { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: #ffd659; }
+.win.mjwin .mj-tut-blocks { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-block-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(14, 34, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: #e6f2eb;
+}
+.win.mjwin .mj-tut-block-chip b { font-family: var(--font-mono); color: #ffd966; }
+.win.mjwin .mj-tut-table-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.win.mjwin .mj-tut-callout {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: rgba(25, 21, 38, 0.9);
+  border: 1.5px solid #e6c15c;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.38;
+  color: #fbf8ee;
+}
+.win.mjwin .mj-tut-callout b { color: #ffd966; }
+.win.mjwin .mj-tut-mini-compass {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1.5px solid #c99b42;
+  background: #191526;
+}
+.win.mjwin .mj-tut-mini-compass .mj-tile { width: 26px; height: 36px; }
+.win.mjwin .mj-tut-furiten-waits { display: flex; flex-direction: column; gap: 5px; }
+.win.mjwin .mj-tut-recap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.win.mjwin .mj-tut-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(15, 30, 22, 0.88);
+  border: 1.5px solid #68e89c;
+  flex-wrap: wrap;
+}
+.win.mjwin .mj-tut-cta-text { font-family: var(--font-ui); font-size: 13px; font-weight: 700; color: #e9fff1; }
+.win.mjwin .mj-tut-play-btn { font-size: 13px; padding: 6px 13px; }
+
+/* ============================================================================
+   Mobile Responsive Layout (390x844 & <=720px — zero overflow, crisp HD tiles!)
+   - Hand: clamp(23px, ..., 27px) — all 14 tiles fit cleanly!
+   - Rivers: 19x26px (6x3 on all 4 sides!)
+   - Dora: 22x30px
+   ============================================================================ */
+@media (max-width: 720px) {
+  .win.mjwin,
+  .win.mjwin:not(.mj-playing),
+  body.chat-side .win.mjwin:not(.moved) {
+    width: calc(100vw - 8px);
+    max-width: calc(100vw - 8px);
+    max-height: var(--room, calc(100dvh - 112px));
+    padding: 4px 4px 4px;
+  }
+
+  .win.mjwin.mj-playing:not(.folded) {
+    height: var(--room, calc(100dvh - 112px));
+  }
+
+  .win.mjwin > .mj-body {
+    padding: 0;
+    gap: 3px;
+  }
+
+  .win.mjwin .mj-tabs { gap: 3px; }
+  .win.mjwin .mj-tab { font-size: 10px; padding: 3px 5px; }
+
+  .win.mjwin .mj-lobby-grid,
+  .win.mjwin .mj-tut-suits,
+  .win.mjwin .mj-tut-honors-grid,
+  .win.mjwin .mj-tut-recap {
+    grid-template-columns: 1fr;
+  }
+
+  .win.mjwin.mj-playing .mj-felt {
+    padding: 3px 3px;
+    gap: 3px;
+  }
+
+  /* 2-row Top Bar on Phone: Row 1 Dora (left) + micro-pills (right), Row 2 Across Plaque full width */
+  .win.mjwin .mj-top-bar {
+    flex-wrap: wrap;
+    gap: 3px 4px;
+    min-height: 0;
+  }
+
+  .win.mjwin .mj-dora-corner {
+    order: 1;
+    padding: 2px 5px;
+    gap: 4px;
+  }
+
+  .win.mjwin .mj-dora-corner-lbl { font-size: 8px; }
+  .win.mjwin .mj-dora-corner-arrow { font-size: 11px; }
+
+  .win.mjwin .mj-dora-corner .mj-dora-tiles .mj-tile,
+  .win.mjwin .mj-dora-corner .mj-dora-tiles.actual .mj-tile {
+    width: 22px;
+    height: 30px;
+  }
+
+  .win.mjwin .mj-dora-corner .mj-dora-back-slot {
+    display: none;
+  }
+
+  .win.mjwin .mj-dora-corner .mj-tidx {
+    font-size: 7px;
+  }
+
+  .win.mjwin .mj-top-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 3px;
+  }
+
+  .win.mjwin .mj-micro-pill {
+    height: 22px;
+    line-height: 20px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .win.mjwin .mj-area-across {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+    min-height: 26px;
+    padding: 2px 5px;
+    gap: 2px;
+  }
+
+  /* Clean mobile table grid: sleft/sright compact bars above 3-col 6x3 river arena */
+  .win.mjwin .mj-table-grid {
+    grid-template-columns: 120px 120px 120px;
+    grid-template-rows: max-content max-content auto auto auto;
+    grid-template-areas:
+      "sleft  sleft   sleft"
+      "sright sright  sright"
+      "rleft  rtop    rright"
+      "rleft  compass rright"
+      "rleft  rbot    rright";
+    justify-content: center;
+    gap: 3px 2px;
+    align-content: start;
+    overflow: hidden;
+  }
+
+  .win.mjwin .mj-area-sleft,
+  .win.mjwin .mj-area-sright {
+    align-self: stretch;
+  }
+
+  .win.mjwin .mj-pos-tag { display: none; }
+
+  .win.mjwin .mj-seat-bar {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    flex-wrap: nowrap;
+    min-height: 26px;
+    padding: 2px 5px;
+    gap: 1px;
+  }
+
+  .win.mjwin .mj-seat-name,
+  .win.mjwin .mj-area-sleft .mj-seat-name,
+  .win.mjwin .mj-area-sright .mj-seat-name {
+    max-width: 130px;
+    font-size: 10.5px;
+    line-height: 1.1;
+  }
+
+  .win.mjwin .mj-seat-score { font-size: 10.5px; line-height: 1.1; }
+  .win.mjwin .mj-seat-top { flex-wrap: nowrap; gap: 3px; width: 100%; }
+  .win.mjwin .mj-seat-tiles-row { flex-wrap: nowrap; gap: 3px; width: 100%; min-height: 9px; }
+  .win.mjwin .mj-seat-meta { flex-wrap: nowrap; gap: 3px; }
+  .win.mjwin .mj-backs-strip { flex-wrap: nowrap; overflow: hidden; line-height: 0; }
+
+  .win.mjwin .mj-backs-strip .mj-tile,
+  .win.mjwin .mj-area-across .mj-backs-strip .mj-tile {
+    width: 6px;
+    height: 8px;
+  }
+
+  /* Inline badge on phone inside .mj-seat-bar: NEVER clips top edge! */
+  .win.mjwin .mj-seat-badge,
+  .win.mjwin .mj-area-across .mj-seat-badge,
+  .win.mjwin .mj-area-sleft .mj-seat-badge {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    padding: 0 5px;
+    max-width: none;
+    flex: none;
+    animation: mjBadgePop 180ms cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+
+  .win.mjwin .mj-seat-badge-lbl { font-size: 8px; }
+  .win.mjwin .mj-seat-badge .mj-tile { width: 12px; height: 16px; }
+
+  .win.mjwin .mj-compass {
+    width: 120px;
+    padding: 4px 5px;
+    gap: 3px;
+  }
+
+  .win.mjwin .mj-round-badge { font-size: 11px; }
+  .win.mjwin .mj-wall-count { font-size: 9px; }
+  .win.mjwin .mj-sticks-row { gap: 3px; }
+  .win.mjwin .mj-stick-chip { font-size: 8px; padding: 0 4px; }
+  .win.mjwin .mj-compass-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 8.5px; gap: 2px; }
+  .win.mjwin .mj-cscore { padding: 1px 3px; }
+  .win.mjwin .mj-timer-sec { font-size: 9px; min-width: 18px; }
+
+  .win.mjwin .mj-river-box,
+  .win.mjwin .mj-area-rleft,
+  .win.mjwin .mj-area-rright,
+  .win.mjwin .mj-area-rtop,
+  .win.mjwin .mj-area-rbot {
+    width: 120px;
+    height: 128px;
+    padding: 2px 0;
+    border: 0;
+    background: rgba(7, 26, 17, 0.56);
+    overflow: hidden;
+  }
+
+  .win.mjwin .mj-river-tag {
+    font-size: 8.5px;
+    line-height: 11px;
+    padding: 0 2px;
+  }
+
+  .win.mjwin .mj-river-grid {
+    gap: 1px 1px;
+    overflow: hidden;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tile {
+    width: 19px;
+    height: 26px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tile.sideways {
+    width: 24px;
+    height: 18px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tidx {
+    font-size: 7px;
+  }
+
+  .win.mjwin .mj-river-grid .mj-tface.sideways .mj-tidx {
+    font-size: 6px;
+  }
+
+  /* 2-row Bottom Dock on Phone */
+  .win.mjwin .mj-my-zone {
+    padding: 4px 3px 4px;
+    gap: 3px;
+  }
+
+  .win.mjwin .mj-my-bar {
+    flex-wrap: wrap;
+    min-height: 0;
+    gap: 2px 4px;
+  }
+
+  .win.mjwin .mj-my-bar-left {
+    flex: 1 0 100%;
+    gap: 4px;
+  }
+
+  .win.mjwin .mj-my-bar-right {
+    flex: 1 0 100%;
+    min-width: 0;
+    overflow: hidden;
+    justify-content: space-between;
+    gap: 3px;
+  }
+
+  .win.mjwin .mj-prompt-banner {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    font-size: 9px;
+    padding: 2px 4px;
+  }
+
+  .win.mjwin .mj-tile-readout {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 9px;
+    padding: 2px 4px;
+    gap: 3px;
+  }
+
+  .win.mjwin .mj-readout-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .win.mjwin .mj-readout-count { font-size: 8px; flex: none; }
+  .win.mjwin .mj-toggle-pill { font-size: 9px; padding: 2px 5px; gap: 3px; }
+
+  .win.mjwin .mj-waits-bar { padding: 1px 4px; font-size: 9px; gap: 3px; }
+  .win.mjwin .mj-wait-chip .mj-tile { width: 15px; height: 21px; }
+
+  /* Floating Call Dock on Phone */
+  .win.mjwin .mj-call-dock {
+    right: 4px;
+    left: 4px;
+    bottom: calc(100% + 6px);
+    padding: 6px 8px;
+    gap: 6px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .win.mjwin .mj-dock-claim { padding-right: 6px; gap: 4px; }
+  .win.mjwin .mj-dock-claim-lbl { font-size: 10px; }
+  .win.mjwin .mj-dock-claim .mj-tile { width: 24px; height: 33px; }
+
+  .win.mjwin .mj-act-btn { font-size: 13px; padding: 5px 10px; }
+  .win.mjwin .mj-subpicker { right: 0; left: auto; max-width: 100%; flex-wrap: wrap; justify-content: center; padding: 5px 6px; }
+  .win.mjwin .mj-subpick-btn .mj-tile { width: 22px; height: 30px; }
+  .win.mjwin .mj-subpick-btn .mj-tile.sideways { width: 30px; height: 22px; }
+
+  .win.mjwin .mj-hand-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .win.mjwin .mj-hand-tiles {
+    gap: 1px;
+    justify-content: center;
+  }
+
+  .win.mjwin .mj-tile-btn {
+    border: 0;
+    border-radius: 3px;
+  }
+
+  .win.mjwin .mj-tile-btn.drawn { margin-left: 3px; }
+
+  .win.mjwin .mj-tile-btn .mj-tile {
+    width: clamp(23px, calc((100vw - 38px) / 14.5), 27px);
+    height: auto;
+    aspect-ratio: 95 / 130;
+  }
+
+  .win.mjwin .mj-tile-btn .mj-tidx {
+    font-size: 8px;
+  }
+
+  .win.mjwin .mj-tile-btn .mj-tidx.aka {
+    font-size: 7px;
+    padding: 0 2px;
+  }
+
+  .win.mjwin .mj-dora-pip { width: 5px; height: 5px; top: 1px; right: 1px; }
+
+  .win.mjwin .mj-meld .mj-tile,
+  .win.mjwin .mj-area-sleft .mj-meld .mj-tile,
+  .win.mjwin .mj-area-sright .mj-meld .mj-tile {
+    width: 18px;
+    height: 25px;
+  }
+
+  .win.mjwin .mj-meld .mj-tile.sideways,
+  .win.mjwin .mj-area-sleft .mj-meld .mj-tile.sideways,
+  .win.mjwin .mj-area-sright .mj-meld .mj-tile.sideways {
+    width: 25px;
+    height: 18px;
+  }
+
+  .win.mjwin .mj-meld .mj-tidx,
+  .win.mjwin .mj-area-sleft .mj-meld .mj-tidx,
+  .win.mjwin .mj-area-sright .mj-meld .mj-tidx {
+    font-size: 6.5px;
+  }
+
+  .win.mjwin .mj-yaku-closed .mj-tile,
+  .win.mjwin .mj-yaku-win .mj-tile { width: 19px; height: 26px; }
+
+  .win.mjwin .mj-cutin-label { font-size: 22px; }
+  .win.mjwin .mj-cutin-sub { font-size: 10px; }
+  .win.mjwin .mj-cutin-ribbon { gap: 8px; padding: 8px 12px; }
+  .win.mjwin .mj-cutin-stick { padding: 3px 8px; }
+  .win.mjwin .mj-cutin-stick-txt { font-size: 10px; }
+  .win.mjwin .mj-cutin-tile .mj-tile { width: 32px; height: 44px; }
+}
